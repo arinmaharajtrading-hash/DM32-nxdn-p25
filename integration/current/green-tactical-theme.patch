@@ -1,17 +1,17 @@
---- a/core/ui/ui_screens.h	2026-12-11 12:56:21.457364090 -0400
-+++ b/core/ui/ui_screens.h	2026-12-11 12:50:54.243250768 -0400
-@@ -222,7 +222,7 @@
- } ui_colors_t;
+--- a/core/ui/ui_screens.h	2026-12-13 09:40:11.017869932 -0400
++++ b/core/ui/ui_screens.h	2026-12-13 09:41:29.196017146 -0400
+@@ -224,7 +224,7 @@
  extern ui_colors_t ui_col;
- // Color theme on color displays (Settings > Display): 0 dark, 1 light, 2 high contrast. After ui_layout_init
--enum { UI_THEME_DARK, UI_THEME_LIGHT, UI_THEME_HIGH_CONTRAST, UI_THEME_NIGHT, UI_THEME_BLACK_ORANGE, UI_THEME_COUNT };
-+enum { UI_THEME_DARK, UI_THEME_LIGHT, UI_THEME_HIGH_CONTRAST, UI_THEME_NIGHT, UI_THEME_BLACK_ORANGE, UI_THEME_GREEN_TAC, UI_THEME_COUNT };
- void ui_theme_set(uint8_t theme);
- uint8_t ui_theme_get(void);
- #if CONFIG_UI_KAWAII
---- a/core/ui/ui_screens.c	2026-12-11 12:56:21.470472793 -0400
-+++ b/core/ui/ui_screens.c	2026-12-13 09:17:17.876235100 -0400
-@@ -347,6 +347,26 @@
+ // Color themes in saved order (Settings > Display). Apply after ui_layout_init.
+ enum { UI_THEME_DARK, UI_THEME_LIGHT, UI_THEME_HIGH_CONTRAST, UI_THEME_NIGHT, UI_THEME_BLACK_ORANGE,
+-       UI_THEME_NIGHT_GREEN, UI_THEME_COUNT };
++       UI_THEME_NIGHT_GREEN, UI_THEME_GREEN_TAC, UI_THEME_COUNT };
+ static inline bool ui_theme_is_night(uint8_t theme)
+ {
+ 	return theme == UI_THEME_NIGHT || theme == UI_THEME_NIGHT_GREEN;
+--- a/core/ui/ui_screens.c	2026-12-13 09:40:11.044053689 -0400
++++ b/core/ui/ui_screens.c	2026-12-13 09:41:04.882539749 -0400
+@@ -360,6 +360,26 @@
  		ui_col.hint_bg = ui_col.bg;
  		ui_col.pill_fg = ui_col.bg; // active pills and dual-watch tags have an orange fill
  	}
@@ -38,7 +38,7 @@
  #if CONFIG_UI_KAWAII
  	if (rose_palette()) {
  		ui_col.bg = ROSE_PAPER;
-@@ -362,6 +382,11 @@
+@@ -375,6 +395,11 @@
  	}
  #endif
  	accent_apply();
@@ -50,7 +50,7 @@
  #if CONFIG_UI_KAWAII && CONFIG_UI_BUBBLES && !CONFIG_UI_BUBBLE_FONT
  	if (custom_ui_enabled())
  		cu_compact_palette();
-@@ -1612,6 +1637,7 @@
+@@ -1630,6 +1655,7 @@
  #if CONFIG_DMR
  static void draw_talk_dmr(const radio_view_t *v, bool label_first);
  static void draw_chips_dmr(const radio_view_t *v, const ui_state_t *s);
@@ -58,7 +58,7 @@
  #if CONFIG_P25_TRUNK
  static void sb_talk_alts(sbuf_t *b, uint32_t id, bool private_call, const char *name, const char *tail, size_t room,
  			 bool label_first);
-@@ -1746,7 +1772,8 @@
+@@ -1770,7 +1796,8 @@
  		int freq_w = gfx_text_width(ff, buf), unit_w = L->small->w / 2 + gfx_text_width(L->small, "MHz");
  		bool show_unit = freq_w + unit_w <= w;
  		int start = centered_home() ? (w - freq_w - (show_unit ? unit_w : 0)) / 2 : 0;
@@ -68,7 +68,7 @@
  		if (show_unit)	// 5 decimals leave no room on 120 px
  			gfx_text(L->small, x + L->small->w / 2, base - L->small->ascent, "MHz", ui_col.dim);
  		if (L->zone_y < 0 && !s->entry)
-@@ -1930,6 +1957,8 @@
+@@ -1954,6 +1981,8 @@
  		bool tx = v->state == RS_TX;
  		uint32_t hz = tx ? radio_tx_frequency(v) : v->ch.rx_hz;
  		show_rx = !tx;
@@ -77,7 +77,7 @@
  		// Drop the unit first on small displays (font.h alternates).
  		sb_str(&b, TEXT_ALT_OPEN);
  		sb_freq(&b, hz);
-@@ -2093,6 +2122,78 @@
+@@ -2140,6 +2169,78 @@
  }
  #endif
  
@@ -156,7 +156,7 @@
  static void draw_chips(const radio_view_t *v, const ui_state_t *s)
  {
  	const ui_layout_t *L = &ui_layout;
-@@ -2102,6 +2203,16 @@
+@@ -2149,6 +2250,16 @@
  	sbuf_t b;
  	int x = 0, y = L->chips_y;
  
@@ -173,7 +173,7 @@
  #if CONFIG_DMR_TRUNK
  	if (v->t3.sys != 0) {
  		draw_chips_t3(v);
-@@ -2281,7 +2392,8 @@
+@@ -2323,7 +2434,8 @@
              int sh = 3 + (h - 3) * (i + 1) / seg;
              int sy = y + h - sh;
              if (i < lit) {
@@ -183,7 +183,7 @@
                  if (sw >= 4 && sh >= 5)
                      gfx_hline(sx + 1, sy + 1, sw - 2, ui_col.fg);
              } else {
-@@ -2291,9 +2403,10 @@
+@@ -2333,9 +2445,10 @@
          return;
      }
  	for (int i = 0; i < seg; i++) {
@@ -197,7 +197,7 @@
  			gfx_rect(x + i * pitch, y, pitch - 1, h, ui_col.line);
  		else
  			gfx_fill(x + i * pitch, y, pitch - 1, h, ui_col.line);
-@@ -2746,6 +2859,27 @@
+@@ -2788,6 +2901,27 @@
  	const font_t *f = L->small;
  	char buf[40];
  	sbuf_t b;
@@ -225,7 +225,7 @@
  	// Timeslot and color code, each with the dot when it is a temporary change
  	int x = 0;
  	for (int k = 0; k < 2; k++) {
-@@ -3327,6 +3461,12 @@
+@@ -3391,6 +3525,12 @@
  		return;
  	}
  	bool meter = v->state == RS_RX || (v->state == RS_IDLE && v->monitor && v->ch.mode != RADIO_MODE_DMR);
@@ -238,7 +238,7 @@
  	switch (meter ? RS_RX : v->state) {
  	case RS_RX: {
  #if CONFIG_DSTAR
-@@ -4380,6 +4520,128 @@
+@@ -4445,6 +4585,128 @@
  void ui_classic_recent_reset(void) {}
  #endif
  
@@ -367,7 +367,7 @@
  static void draw_home(const radio_view_t *v, const ui_state_t *s)
  {
  #if CONFIG_DUAL_WATCH
-@@ -4415,6 +4677,14 @@
+@@ -4491,6 +4753,14 @@
  #endif
  	gfx_clear(ui_col.bg);
  	ui_draw_top(v, s, NULL, NULL);
@@ -382,7 +382,7 @@
  	if (s->large_text) {
  		draw_home_large(v, s);
  	} else {
-@@ -4604,6 +4874,15 @@
+@@ -4680,6 +4950,15 @@
  	}
  }
  
@@ -398,7 +398,7 @@
  static void dual_pane(const radio_view_t *v, const ui_state_t *s, int i, int y, int h, int pad, const dual_fit_t *ft)
  {
  	const ui_layout_t *L = &ui_layout;
-@@ -4618,6 +4897,11 @@
+@@ -4694,6 +4973,11 @@
  	color_t fg = quiet ? ui_col.dim : ui_col.fg;
  	char buf[48], fit[48];
  	sbuf_t b;
@@ -410,7 +410,7 @@
  #if CONFIG_UI_KAWAII
  	if (kawaii()) {
  		kawaii_card(0, y + 1, w, h - 2, ui_theme == 2 ? ui_col.bg : ROSE_CARD);
-@@ -4664,6 +4948,12 @@
+@@ -4740,6 +5024,12 @@
  		dual_arrow((tw - (ah + 1) / 2) / 2, ly + lf->h + 2, ah, (ah + 1) / 2, tfg);
  	}
  
@@ -423,7 +423,7 @@
  	int x0 = dual_x0(nf);
  	int rx_end = w;
  
-@@ -5129,6 +5419,57 @@
+@@ -5205,6 +5495,57 @@
  }
  #endif
  
@@ -480,8 +480,8 @@
 +
  void ui_draw_home_dual(const radio_view_t *v, const ui_state_t *s)
  {
- #if CONFIG_UI_KAWAII && CONFIG_UI_BUBBLES && CONFIG_UI_BUBBLE_FONT
-@@ -5139,6 +5480,12 @@
+ #if CONFIG_UI_KAWAII && CONFIG_UI_BUBBLES
+@@ -5215,6 +5556,12 @@
  	int w = gfx_width();
  	gfx_clear(ui_col.bg);
  	ui_draw_top(v, s, NULL, NULL);
@@ -494,23 +494,24 @@
  	#if CONFIG_UI_KAWAII
      if (factory_ui_enabled() && gfx_width() >= 200 && gfx_height() >= 300 && !s->home_compact_dual) {
          int top = L->strip_h + 2, gap = 4, ph = (L->hint_y - top - gap) / 2;
---- a/core/ui/ui_menus.c	2026-12-11 12:56:21.470537574 -0400
-+++ b/core/ui/ui_menus.c	2026-12-11 12:51:23.351251809 -0400
-@@ -9139,7 +9139,7 @@
+--- a/core/ui/ui_menus.c	2026-12-13 09:40:11.054959025 -0400
++++ b/core/ui/ui_menus.c	2026-12-13 09:41:38.152017466 -0400
+@@ -9171,7 +9171,7 @@
  _Static_assert(sizeof v_style / sizeof v_style[0] == sizeof n_style / sizeof n_style[0], "visual style labels");
  #endif
  static const int16_t v_theme[] = { UI_THEME_DARK, UI_THEME_LIGHT, UI_THEME_HIGH_CONTRAST, UI_THEME_NIGHT,
--	UI_THEME_BLACK_ORANGE };
-+	UI_THEME_BLACK_ORANGE, UI_THEME_GREEN_TAC };
+-	UI_THEME_BLACK_ORANGE, UI_THEME_NIGHT_GREEN };
++	UI_THEME_BLACK_ORANGE, UI_THEME_NIGHT_GREEN, UI_THEME_GREEN_TAC };
  static const tr_id_t n_theme[] = {
  #if CONFIG_UI_KAWAII
  	TRN(SET_VALUE_ACCENT_PINK, "Pink"),
-@@ -9148,7 +9148,7 @@
- #endif
+@@ -9181,7 +9181,8 @@
  	TRN(SET_VALUE_THEME_LIGHT, "Light"),
  	TRN(SET_VALUE_THEME_HIGH_CONTRAST, "High contrast"), TRN(SET_VALUE_THEME_NIGHT, "Night (red)"),
--	TRN(SET_VALUE_THEME_BLACK_ORANGE, "Black/orange") };
-+	TRN(SET_VALUE_THEME_BLACK_ORANGE, "Black/orange"), TRN(SET_VALUE_THEME_GREEN_TAC, "Green tac") };
+ 	TRN(SET_VALUE_THEME_BLACK_ORANGE, "Black/orange"),
+-	TRN(SET_VALUE_THEME_NIGHT_GREEN, "Night Shift Green") };
++	TRN(SET_VALUE_THEME_NIGHT_GREEN, "Night Shift Green"),
++	TRN(SET_VALUE_THEME_GREEN_TAC, "Green tac") };
  static const int16_t v_accent[] = { UI_ACCENT_DEFAULT, UI_ACCENT_RED, UI_ACCENT_ORANGE, UI_ACCENT_YELLOW, UI_ACCENT_TEAL,
  				     UI_ACCENT_BLUE, UI_ACCENT_PURPLE, UI_ACCENT_PINK };
  static const tr_id_t n_accent[] = { TRN(VALUE_DEFAULT, "Default"), TRN(SET_VALUE_ACCENT_RED, "Red"),
